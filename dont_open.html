@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДР.exe :: Архив Мироздания</title>
+<style>
+:root{--lime:#b7ff00;--pink:#ff36c7;--cyan:#00f6ff;--yellow:#fff500}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#050014;color:#fff;font-family:sans-serif}
+button{font:inherit;cursor:pointer}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#boom{position:fixed;inset:0;width:100vw;height:100vh;z-index:999;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff08 4px 5px)}
+.scene{display:none;width:100%;height:100dvh;padding:clamp(6px,1.2vw,18px);align-items:center;justify-content:center;text-align:center}
+.scene.active{display:flex}
+.window{width:min(1160px,100%);height:min(810px,100%);max-height:100%;border:4px ridge #d8d8d8;background:linear-gradient(145deg,#16004aee,#02021cee 65%);box-shadow:0 0 25px #a000ff88, inset 0 0 30px #00eaff22;display:flex;flex-direction:column;overflow:hidden}
+.titlebar{flex:none;background:linear-gradient(90deg,#0900a8,#ed00b9,#0900a8);padding:8px 12px;text-align:left;font-weight:bold;text-shadow:2px 2px #000;display:flex;justify-content:space-between}
+.content{padding:clamp(10px,2.2vw,24px) clamp(12px,3vw,34px);display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.5vh,14px);overflow:hidden}
+#s1 .content{padding-top:clamp(18px,3.2vh,36px)}
+h1{font-size:clamp(24px,4.6vw,56px);color:var(--lime);text-shadow:3px 3px #f0f,0 0 18px #ff00f2;margin:0}
+h2{font-size:clamp(20px,3vw,34px);color:var(--cyan);text-shadow:2px 2px #f0f;margin:0}
+p{margin:0;line-height:1.45}
+.blink{animation:blink .8s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+.marquee{width:100%;overflow:hidden;white-space:nowrap;color:var(--yellow);font-weight:bold;text-shadow:2px 2px #f0f;flex:none}
+.marquee span{display:inline-block;animation:marq 14s linear infinite}
+@keyframes marq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.bigbutton{background:linear-gradient(#fff900,#ff8a00 48%,#e00000);border:6px outset #fff7a0;color:#190000;font-weight:1000;font-size:clamp(28px,6vw,66px);padding:15px 40px;text-shadow:2px 2px #fff;box-shadow:0 0 25px #ff0;min-width:min(440px,90%)}
+.bigbutton:hover{filter:brightness(1.35);transform:scale(1.04)}
+.bigbutton:disabled{filter:grayscale(.3) brightness(1.1);cursor:default;transform:none}
+.smallbtn{background:linear-gradient(#f7f7ff,#9999ff);border:3px outset white;color:#100044;padding:9px 16px;font-weight:bold}
+.hint{font-size:clamp(11px,1.5vw,15px);color:#c9b9ff}
+.videoWrap{width:min(820px,100%);display:flex;justify-content:center;align-items:center;flex:none}
+video{display:block;max-width:100%;max-height:min(34vh,310px);width:auto;height:auto;object-fit:contain;background:#000;border:5px ridge #ddd;box-shadow:0 0 18px #00f6ff}
+.subtitle{width:min(920px,100%);height:6.4em;max-height:6.4em;overflow:hidden;background:#000d;border:2px ridge #fff;color:#fff500;padding:8px 12px;font-size:clamp(14px,1.85vw,21px);line-height:1.35;font-weight:bold;text-shadow:2px 2px #000;display:flex;align-items:center;justify-content:center;flex:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(760px,100%)}
+.stat{border:3px ridge #b9a2ff;background:#080020;padding:12px;box-shadow:inset 0 0 15px #8f00ff55}
+.stat strong{display:block;color:var(--lime);font-size:clamp(24px,4vw,42px)}
+.stat span{font-size:clamp(11px,1.4vw,15px);color:#d8d0ff}
+.progress{width:min(600px,90%);height:25px;border:3px ridge white;background:#222;padding:2px}
+#bar{height:100%;width:0;background:repeating-linear-gradient(90deg,#00ff00 0 12px,#9dff00 12px 18px);transition:width .12s}
+#result{color:var(--pink);font-size:clamp(24px,4vw,46px);font-weight:bold;text-shadow:2px 2px #fff}
+.certificate{width:min(760px,100%);padding:clamp(14px,3vw,30px);color:#3b2100;background:radial-gradient(#fff9c9,#d5a84d);border:10px double #6f4300;outline:3px solid #fff3a0;box-shadow:0 0 25px #ffd700;text-align:center}
+.certificate h2{color:#5b3100;text-shadow:none}
+.seal{width:90px;height:90px;border:5px double #8b0000;border-radius:50%;display:grid;place-items:center;color:#8b0000;font-weight:bold;margin:10px auto;transform:rotate(-12deg);font-size:13px}
+.footer{font-size:11px;color:#8f83ba}
+@keyframes shatter{
+  0%{transform:translate(0,0) rotate(0) scale(1);filter:none}
+  12%{transform:translate(-10px,6px) rotate(-1.5deg);filter:brightness(2)}
+  25%{transform:translate(12px,-8px) rotate(2deg);filter:brightness(3.5) contrast(1.4)}
+  40%{transform:translate(-14px,10px) rotate(-3deg) scale(.98);filter:brightness(4) sepia(1) saturate(4)}
+  60%{transform:translate(8px,40px) rotate(6deg) scale(.88);opacity:.9;filter:brightness(3)}
+  80%{transform:translate(-20px,140px) rotate(-10deg) scale(.65);opacity:.45;filter:brightness(2)}
+  100%{transform:translate(10px,320px) rotate(18deg) scale(.35);opacity:0;filter:brightness(1)}
+}
+.window.shatter{animation:shatter 1.15s cubic-bezier(.36,.07,.19,.97) forwards}
+@media(max-height:680px){
+  .window{height:100%}
+  .content{gap:6px;padding:8px 12px}
+  #s1 .content{padding-top:14px}
+  video{max-height:min(30vh,240px)}
+  .subtitle{height:6.2em;max-height:6.2em;font-size:clamp(13px,1.7vw,18px)}
+  .certificate{padding:10px}
+  .seal{width:65px;height:65px}
+}
+@media(max-width:520px){
+  .stats{gap:7px}
+  .stat{padding:8px}
+  .bigbutton{padding:13px 15px}
+  .window{border-width:3px}
+  .titlebar{font-size:12px}
+  .subtitle{height:6.5em;max-height:6.5em;font-size:14px}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="boom"></canvas>
+
+<script>
+const MEDIA = {
+  video: "Идущий к Реке.mp4",
+  music: "Hans Zimmer - Cornfield Chase.mp3",
+  intro: "заряжай.mp3",
+  shot: "выстрел.mp3"
+};
+</script>
+
+<audio id="music" loop></audio>
+<audio id="introSound"></audio>
+<audio id="shotSound"></audio>
+
+<section class="scene active" id="sperm">
+ <div class="window"><div class="titlebar"><span>★ COSMIC ARCHIVE 2003 ★</span><span>_ □ X</span></div>
+  <div class="content">
+   <h1>РАЗРЕШЕНИЕ</h1>
+   <p style="color:#fff500;font-size:clamp(15px,2vw,22px)">Для запуска мироздания разреши воспроизведение звука и видео в браузере.</p>
+   <p style="color:#c9b9ff">Если звук не появился — обнови страницу (F5), затем нажми ОК.</p>
+   <button class="bigbutton" id="okPerm" style="font-size:clamp(24px,5vw,54px)">ОК</button>
+   <div class="hint blink">↑ НАЖМИ ОК ↑</div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s0">
+ <div class="window"><div class="titlebar"><span>★ COSMIC ARCHIVE 2003 ★</span><span>_ □ X</span></div>
+  <div class="content">
+   <div class="marquee"><span>✦ ВНИМАНИЕ ✦ ОБНАРУЖЕНО ОЧЕРЕДНОЕ ВОПЛОЩЕНИЕ ✦ НИК, ТЫ БЫЛ ВЫБРАН ✦</span></div>
+   <div style="font-size:clamp(12px,2vw,18px);color:#ff65e8">ВЫСШИЙ СОВЕТ МИРОЗДАНИЯ ПРЕДСТАВЛЯЕТ</div>
+   <h1>БРОНЕБОЙНЫЙ<br>ЗАРЯЖАЙ</h1>
+   <p style="color:#fff500;font-size:clamp(14px,2vw,20px)">Для продолжения познания вечного требуется произвести выстрел.</p>
+   <button class="bigbutton" id="fire">ВЫЫСТРЕЛ</button>
+   <div class="hint blink">↑ НАЖМИ НА КНОПКУ ↑</div>
+   <div class="footer">Оптимизировано для Netscape Navigator 4.0 • 1024×768 • 2003</div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s1">
+ <div class="window"><div class="titlebar"><span>МИРОЗДАНИЕ.EXE</span><span>● REC</span></div>
+  <div class="content">
+   <div class="marquee"><span></span></div>
+   <h1>ГОДОВЩИНА ВОПЛОЩЕНИЯ</h1>
+   <div class="videoWrap"><video id="mainVideo" playsinline muted></video></div>
+   <div class="subtitle" id="subtitle">Подготовка субтитров к трансляции...</div>
+   <div class="row"><button class="smallbtn" id="pauseVideo">ПАУЗА / ПРОДОЛЖИТЬ</button><button class="smallbtn" id="skipVideo">ПЕРЕЙТИ К СВОДКЕ</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s2">
+ <div class="window"><div class="titlebar"><span>СИСТЕМНЫЙ ОТЧЁТ</span><span>MAXIMIZED</span></div>
+  <div class="content">
+   <h1>СВОДКА МИРОЗДАНИЯ</h1>
+   <p style="color:#ff70df">Субъект: Вечный старец • Локация: Тагильское мироздание</p>
+   <div class="stats">
+    <div class="stat"><strong>∞</strong><span>Прожитых жизней</span></div>
+    <div class="stat"><strong>5 млрд</strong><span>Лет наблюдения за Землёй</span></div>
+    <div class="stat"><strong>82</strong><span>Баскета KFC за цикл</span></div>
+    <div class="stat"><strong>∞%</strong><span>Степень преисполненности</span></div>
+   </div>
+   <p style="color:#fff500">Совместимость Ника с вечным: не обнаружена.</p>
+   <button class="smallbtn" onclick="showScene('s3')">ПРОВЕСТИ ОЦЕНКУ ПРЕИСПОЛНЕННОСТИ</button>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s3">
+ <div class="window"><div class="titlebar"><span>ENLIGHTENMENT_TEST.EXE</span><span>RUNNING</span></div>
+  <div class="content">
+   <h1>ОЦЕНКА СТЕПЕНИ ПРЕИСПОЛНЕННОСТИ</h1>
+   <p>Пожалуйста, сохраняйте спокойствие. Система анализирует космический опыт субъекта.</p>
+   <div class="progress"><div id="bar"></div></div>
+   <div id="percent" style="color:#b7ff00;font-size:26px">0%</div>
+   <div id="result">ОЖИДАНИЕ...</div>
+   <p id="analysis" class="hint">Инициализация квантового анализатора...</p>
+   <button class="smallbtn" id="certificateBtn" style="display:none" onclick="showScene('s4')">ПОЛУЧИТЬ СЕРТИФИКАТ</button>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s4">
+ <div class="window"><div class="titlebar"><span>OFFICIAL DOCUMENT / HIGHER COSMIC COUNCIL</span><span>★</span></div>
+  <div class="content">
+   <div class="certificate" id="certificate">
+    <div style="font-size:12px;letter-spacing:3px">ВЫСШИЙ СОВЕТ МИРОЗДАНИЯ</div>
+    <h2>СЕРТИФИКАТ БЕССМЕРТНОГО СТАРЦА</h2>
+    <p>Настоящим удостоверяется, что гражданин</p>
+    <h2 style="font-size:clamp(30px,5vw,48px)">НИК</h2>
+    <p>прошёл процедуру космической оценки и признан...</p>
+    <div class="seal">ПЕЧАТЬ<br>ВЕЧНОСТИ</div>
+    <h2>СМЕРТНЫМ</h2>
+    <p style="font-size:13px">Право на созерцание тёплой южной теплотрассы предоставляется бессрочно.</p>
+    <p style="margin-top:12px;font-size:12px">Выдано в Тагильском отделении бесконечности</p>
+   </div>
+   <div class="row"><button class="smallbtn" onclick="window.print()">СОХРАНИТЬ / ПЕЧАТЬ</button><button class="smallbtn" onclick="restartAll()">ПЕРЕЗАПУСТИТЬ МИРОЗДАНИЕ</button></div>
+   <div class="footer">С ДНЁМ РОЖДЕНИЯ, НИК. И ПОМНИ, ВСЁ ЕДИНО.</div>
+  </div>
+ </div>
+</section>
+
+<script>
+const lines = [
+"Блядь, да мне похуй на твои годы, Ник, блядь, слушай. Сколько тебе там исполнилось, двадцать, тридцать, сорок, хоть сто триллионов миллиардов лет — мне на это насрать, понимаешь?",
+"Сколько ты там прожил, каких высот достиг, каких, значит, вот этих жизненных успехов, шикарных или атласных, блядь, в космос ли ты летишь — мне на это насрать, понимаешь?",
+"Я, блядь, в своем познании настолько преисполнился, что я как будто бы уже сто триллионов миллиардов дней рождения, блядь, праздную на триллионах и триллионах таких же планет, понимаешь?",
+"Как эта Земля. Мне уже этот мир абсолютно понятен, и я здесь ищу только одного, блядь: покоя, умиротворения и вот этой гармонии от поедания 82 баскета КФС, от созерцания этой великой фрактальной РЫГИ и от этого замечательного всеединства существа бесконечно вечного Папа Джонса.",
+"Куда ни посмотри: хоть в глубь — бесконечно малое, хоть ввысь — бесконечно большое, понимаешь?",
+"Я как будто уже глубокий старец бессмертный или почти бессмертный, который на этой планете с её самого зарождения, ещё когда только Солнце сформировалось как звезда и газопылевое облако начало формировать коацерваты-планеты, понимаешь?",
+"Я на этой Земле уже как будто почти пять миллиардов лет, блядь, дни рождения отмечаю и знаю её вдоль и поперёк, этот весь мир, а ты мне там какие-то эти.",
+"Мне похуй на твои подарки, на твои поздравления, на твои торты, на твоё благо, понимаешь? Я был на этой планете или бесконечном множестве и круче всех великих именинников был. А где-то был конченым говном, ещё хуже, чем здесь.",
+"Потому что я множество этих состояний чувствую. Где-то я был больше подобен праздничному торту, где-то — подарку, воздушному шарику, где-то просто был сгусток конфетти. Это всё есть душа, понимаешь?",
+"Она имеет грани подобия совершенно многообразные, бесконечное множество. Но тебе этого не понять, поэтому ты празднуй себе, блядь.",
+"Мы в этом мире живём разными ощущениями, разными стремлениями. Соответственно, разное наше и место, разное наше распределение.",
+"Тебе я желаю, чтобы все самые крутые подарки были у тебя, и все самые лучшие самки, чтобы раздвигали перед тобой ноги, как ковёр раскрывались. И ты их чтобы ебал до посинения, до красна, до солнца закатного.",
+"Чтоб на лучших яхтах, на самолётах летал и кончал прямо с иллюминатора. И всё, что только может в голову прийти и не прийти.",
+"Если мало идей — обращайся ко мне, я тебе на каждую твою идею ещё сотни триллионов подскажу как и что делать.",
+"Ну а я, что? Я иду, как глубокий старец, узривший вечное, прикоснувшийся к божественному, сам стал богоподобен и устремлён в это бесконечное, который в умиротворении, покое, гармонии, благодати, в сокровенном блаженстве пребывает, вовлечённый во всё и во вся, понимаешь?",
+"Вот и всё. В этом наша разница. Так что, Ник, я иду любоваться тагильским мирозданием, а ты идёшь какой-то преисполняться в гранях каких-то.",
+"Ты не зришь это вечное бесконечное, оно тебе не нужно. Но зато ты, так сказать, более активен, как этот дятел долбящий или муравей, который очень активен в своей стезе, вот и всё.",
+"Поэтому давай, наши пути здесь имеют, конечно, грани подобия, потому что всё едино, но ты меня... Я-то тебя прекрасно понимаю, а вот ты — вряд ли, потому что я тебя в себе содержу. Всю твою природу. Она составляет одну маленькую песчинку от того, что есть во мне, понимаешь?",
+"Вот и всё.",
+"Поэтому давай ступай, празднуй, а я пошёл наслаждаться прекрасным зимним тагильским закатом на берегу тёплой южной теплотрассы.",
+"Всё, с днём рождения, Ник, и я попиздил нахуй."
+];
+
+function showScene(id){
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function setMedia(el, data){if(data) el.src=data}
+setMedia(document.getElementById('mainVideo'),MEDIA.video);
+setMedia(document.getElementById('music'),MEDIA.music);
+setMedia(document.getElementById('introSound'),MEDIA.intro);
+setMedia(document.getElementById('shotSound'),MEDIA.shot);
+
+// --- экран разрешения ---
+document.getElementById('okPerm').addEventListener('click',()=>{
+  showScene('s0');
+  const intro=document.getElementById('introSound');
+  if(MEDIA.intro){intro.currentTime=0;intro.play().catch(()=>{})}
+});
+
+// --- пиксельный ретро-взрыв ---
+const boomCanvas = document.getElementById('boom');
+const bctx = boomCanvas.getContext('2d');
+let boomRAF = null;
+
+function resizeBoom(){
+  boomCanvas.width = Math.max(180, Math.floor(window.innerWidth / 3));
+  boomCanvas.height = Math.max(120, Math.floor(window.innerHeight / 3));
+  bctx.imageSmoothingEnabled = false;
+}
+window.addEventListener('resize', resizeBoom);
+resizeBoom();
+
+function clearBoom(){
+  if(boomRAF) cancelAnimationFrame(boomRAF);
+  boomRAF = null;
+  bctx.clearRect(0,0,boomCanvas.width,boomCanvas.height);
+}
+
+function triggerPixelExplosion(winEl, onDone){
+  resizeBoom();
+  const W = boomCanvas.width, H = boomCanvas.height;
+  const cx = W / 2, cy = H / 2;
+  const colors = ['#ffffff','#fff500','#ffae00','#ff5500','#ff0000','#ff36c7','#b7ff00','#00f6ff'];
+  const particles = [];
+
+  // область окна в координатах low-res canvas
+  let rect = null;
+  if(winEl){
+    const r = winEl.getBoundingClientRect();
+    const sx = W / window.innerWidth;
+    const sy = H / window.innerHeight;
+    rect = {x: r.left*sx, y: r.top*sy, w: r.width*sx, h: r.height*sy};
+  }
+
+  const count = 520;
+  for(let i=0;i<count;i++){
+    const angle = Math.random()*Math.PI*2;
+    const speed = 0.8 + Math.random()*7.2;
+    let px = cx, py = cy;
+    if(rect && Math.random() < 0.55){
+      px = rect.x + Math.random()*rect.w;
+      py = rect.y + Math.random()*rect.h;
+    } else {
+      const dist = Math.random() * Math.min(W,H)*0.16;
+      px = cx + Math.cos(angle)*dist;
+      py = cy + Math.sin(angle)*dist*0.7;
+    }
+    particles.push({
+      x: px,
+      y: py,
+      vx: Math.cos(angle)*speed + (Math.random()-.5)*1.5,
+      vy: Math.sin(angle)*speed - 0.6 + Math.random()*1.8,
+      size: Math.random() < 0.3 ? 4 : (Math.random() < 0.7 ? 3 : 2),
+      color: colors[Math.floor(Math.random()*colors.length)],
+      life: 1,
+      decay: 0.008 + Math.random()*0.013,
+      gravity: 0.035 + Math.random()*0.065
+    });
+  }
+
+  const rays = [];
+  for(let i=0;i<40;i++){
+    rays.push({
+      angle: (i/40)*Math.PI*2 + (Math.random()-.5)*0.08,
+      len: 0.45 + Math.random()*0.55,
+      color: colors[i % colors.length]
+    });
+  }
+
+  const start = performance.now();
+  const duration = 1300;
+  let frame = 0;
+
+  function loop(now){
+    const elapsed = now - start;
+    const t = Math.min(1, elapsed / duration);
+    bctx.clearRect(0,0,W,H);
+
+    // вспышки
+    if(frame < 5){
+      bctx.fillStyle = frame % 2 === 0 ? '#ffffff' : '#fff500';
+      bctx.fillRect(0,0,W,H);
+    } else if(frame < 9){
+      bctx.fillStyle = 'rgba(255,100,0,0.55)';
+      bctx.fillRect(0,0,W,H);
+    }
+
+    // пиксельные лучи-звезда
+    const maxR = Math.hypot(W,H) * 0.65 * Math.min(1, t*1.65);
+    for(let r=0;r<rays.length;r++){
+      const ray = rays[r];
+      const rlen = maxR * ray.len;
+      for(let d=6; d<rlen; d+=4){
+        const px = Math.floor(cx + Math.cos(ray.angle)*d);
+        const py = Math.floor(cy + Math.sin(ray.angle)*d);
+        const s = d < maxR*0.35 ? 4 : (d < maxR*0.7 ? 3 : 2);
+        if((px+py+frame) % 3 !== 0){
+          bctx.fillStyle = d < maxR*0.4 ? '#ffffff' : ray.color;
+          bctx.fillRect(px, py, s, s);
+        }
+      }
+    }
+
+    // пиксельное кольцо ударной волны
+    const ringR = maxR * 0.82;
+    if(ringR > 6){
+      const segs = 64;
+      for(let i=0;i<segs;i++){
+        if(i % 2 === 0 || t < 0.55){
+          const a = (i/segs)*Math.PI*2 + t*2.2;
+          const px = Math.floor(cx + Math.cos(a)*ringR);
+          const py = Math.floor(cy + Math.sin(a)*ringR*0.8);
+          bctx.fillStyle = t < 0.5 ? '#fff500' : '#ff36c7';
+          bctx.fillRect(px, py, 5, 5);
+        }
+      }
+    }
+
+    // частицы
+    for(const p of particles){
+      if(p.life <= 0) continue;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.life -= p.decay;
+      bctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      bctx.fillStyle = p.color;
+      bctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+    }
+    bctx.globalAlpha = 1;
+
+    // яркое пиксельное ядро
+    if(t < 0.68){
+      const coreCols = ['#ffffff','#fff500','#ffae00','#ff5500','#ff0000'];
+      for(let i=0;i<44;i++){
+        const a = Math.random()*Math.PI*2;
+        const d = Math.random()*maxR*0.32;
+        const s = 3 + Math.floor(Math.random()*4);
+        bctx.fillStyle = coreCols[Math.floor(Math.random()*coreCols.length)];
+        bctx.fillRect(Math.floor(cx + Math.cos(a)*d), Math.floor(cy + Math.sin(a)*d), s, s);
+      }
+    }
+
+    frame++;
+    if(elapsed < duration){
+      boomRAF = requestAnimationFrame(loop);
+    } else {
+      clearBoom();
+      if(onDone) onDone();
+    }
+  }
+  boomRAF = requestAnimationFrame(loop);
+}
+
+// --- кнопка ВЫЫСТРЕЛ ---
+const fire=document.getElementById('fire');
+fire.addEventListener('click',()=>{
+  if(fire.disabled) return;
+  fire.disabled = true;
+  const shot=document.getElementById('shotSound');
+  if(MEDIA.shot){shot.currentTime=0;shot.play().catch(()=>{})}
+
+  const win=document.querySelector('#s0 .window');
+  // через 3 секунды — взрыв и разрушение
+  setTimeout(()=>{
+    win.classList.add('shatter');
+    triggerPixelExplosion(win, ()=>{
+      win.classList.remove('shatter');
+      showScene('s1');
+      const v=document.getElementById('mainVideo');
+      if(MEDIA.video){v.currentTime=0;v.play().catch(()=>{})}
+      const music=document.getElementById('music');
+      if(MEDIA.music){music.volume=.55;music.currentTime=0;music.play().catch(()=>{})}
+      startSubtitles();
+    });
+  },3000);
+});
+
+document.getElementById('pauseVideo').onclick=()=>{const v=document.getElementById('mainVideo');if(v.paused)v.play().catch(()=>{});else v.pause()};
+document.getElementById('skipVideo').onclick=()=>showScene('s2');
+
+let subtitleTimer=null;
+function startSubtitles(){
+  const out=document.getElementById('subtitle');
+  clearInterval(subtitleTimer);
+  const v=document.getElementById('mainVideo');
+  const cues=lines.map((text,index)=>({text,start:index*8,end:(index+1)*8}));
+  function tick(){
+    const t=(v.duration&&!isNaN(v.duration)&&v.duration>0)?v.currentTime:((Date.now()-started)/1000);
+    const cue=cues.find(c=>t>=c.start&&t<c.end);
+    if(cue)out.textContent=cue.text;
+    else if(t>=cues[cues.length-1].end){
+      out.textContent="Трансляция завершена. Вечность успешно познана.";
+      clearInterval(subtitleTimer);
+      setTimeout(()=>showScene('s2'),3500);
+    }
+  }
+  const started=Date.now();
+  tick();
+  subtitleTimer=setInterval(tick,250);
+}
+
+function restartAll(){
+  const m=document.getElementById('music'),v=document.getElementById('mainVideo');
+  try{m.pause();m.currentTime=0;}catch(e){}
+  try{v.pause();v.currentTime=0;}catch(e){}
+  clearInterval(subtitleTimer);
+  clearBoom();
+  const win=document.querySelector('#s0 .window');
+  if(win) win.classList.remove('shatter');
+  const fireBtn=document.getElementById('fire');
+  if(fireBtn) fireBtn.disabled=false;
+  showScene('s0');
+}
+
+let tested=false;
+document.getElementById('certificateBtn').style.display='none';
+function runTest(){
+  if(tested)return;
+  tested=true;
+  let p=0;
+  const bar=document.getElementById('bar'),pct=document.getElementById('percent'),res=document.getElementById('result'),ana=document.getElementById('analysis');
+  const msgs=["Сканирование жизненного опыта...","Обнаружено 0,0000001% космического сознания...","Поиск следов бессмертия...","Анализ баскетов KFC...","Сопоставление с вечным мирозданием..."];
+  const timer=setInterval(()=>{
+    p=Math.min(100,p+Math.floor(Math.random()*9)+3);
+    bar.style.width=p+'%';
+    pct.textContent=p+'%';
+    ana.textContent=msgs[Math.min(msgs.length-1,Math.floor(p/22))];
+    if(p>=100){
+      clearInterval(timer);
+      res.textContent="СТЕПЕНЬ ПРЕИСПОЛНЕННОСТИ: 100%";
+      ana.textContent="Заключение: субъект смертен. Рекомендуется праздновать день рождения.";
+      document.getElementById('certificateBtn').style.display='inline-block';
+    }
+  },180);
+}
+document.querySelector('#s2 .smallbtn').onclick=()=>{showScene('s3');runTest()};
+
+// Starfield background
+const c=document.getElementById('stars'),ctx=c.getContext('2d');let stars=[];
+function resize(){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);stars=Array.from({length:Math.min(220,Math.floor(innerWidth*innerHeight/4500))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.3,s:Math.random()*.5+.15}))}
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){ctx.fillStyle=Math.random()>.985?'#ff3de8':'#ffffff';ctx.globalAlpha=.35+Math.random()*.65;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();s.y+=s.s;if(s.y>innerHeight){s.y=0;s.x=Math.random()*innerWidth}}ctx.globalAlpha=1;requestAnimationFrame(draw)}
+addEventListener('resize',resize);resize();draw();
+</script>
+</body>
+</html>
