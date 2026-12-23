@@ -417,7 +417,7 @@ function startSubtitles(){
   const out=document.getElementById('subtitle');
   clearInterval(subtitleTimer);
   const v=document.getElementById('mainVideo');
-  const cues=lines.map((text,index)=>({text,start:index*8,end:(index+1)*8}));
+  const cues=lines.map((text,index)=>({text,start:index*10,end:(index+1)*10}));
   function tick(){
     const t=(v.duration&&!isNaN(v.duration)&&v.duration>0)?v.currentTime:((Date.now()-started)/1000);
     const cue=cues.find(c=>t>=c.start&&t<c.end);
