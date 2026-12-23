@@ -82,6 +82,7 @@ video{display:block;max-width:100%;max-height:min(34vh,310px);width:auto;height:
 <script>
 const MEDIA = {
   video: "Идущий к Реке.mp4",
+  voice: "voice.mp3",
   music: "Hans Zimmer - Cornfield Chase.mp3",
   intro: "заряжай.mp3",
   shot: "выстрел.mp3"
@@ -91,6 +92,7 @@ const MEDIA = {
 <audio id="music" loop></audio>
 <audio id="introSound"></audio>
 <audio id="shotSound"></audio>
+<audio id="voiceSound"></audio>
 
 <section class="scene active" id="sperm">
  <div class="window"><div class="titlebar"><span>★ COSMIC ARCHIVE 2003 ★</span><span>_ □ X</span></div>
@@ -215,6 +217,7 @@ setMedia(document.getElementById('mainVideo'),MEDIA.video);
 setMedia(document.getElementById('music'),MEDIA.music);
 setMedia(document.getElementById('introSound'),MEDIA.intro);
 setMedia(document.getElementById('shotSound'),MEDIA.shot);
+setMedia(document.getElementById('voiceSound'),MEDIA.voice);
 
 // --- экран разрешения ---
 document.getElementById('okPerm').addEventListener('click',()=>{
@@ -399,6 +402,8 @@ fire.addEventListener('click',()=>{
       if(MEDIA.video){v.currentTime=0;v.play().catch(()=>{})}
       const music=document.getElementById('music');
       if(MEDIA.music){music.volume=.55;music.currentTime=10;music.play().catch(()=>{})}
+      const voice=document.getElementById('voiceSound');
+      if(MEDIA.voice){voice.currentTime=0;voice.play().catch(()=>{})}
       startSubtitles();
     });
   },3000);
