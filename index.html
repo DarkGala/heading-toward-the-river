@@ -89,10 +89,10 @@ const MEDIA = {
 };
 </script>
 
-<audio id="music" loop></audio>
-<audio id="introSound"></audio>
-<audio id="shotSound"></audio>
-<audio id="voiceSound"></audio>
+<audio id="music" loop preload="auto"></audio>
+<audio id="introSound" preload="auto"></audio>
+<audio id="shotSound" preload="auto"></audio>
+<audio id="voiceSound" preload="auto"></audio>
 
 <section class="scene active" id="sperm">
  <div class="window"><div class="titlebar"><span>★ COSMIC ARCHIVE 2003 ★</span><span>_ □ X</span></div>
@@ -100,7 +100,8 @@ const MEDIA = {
    <h1>РАЗРЕШЕНИЕ</h1>
    <p style="color:#fff500;font-size:clamp(15px,2vw,22px)">Для запуска мироздания разреши воспроизведение звука и видео в браузере.</p>
    <p style="color:#c9b9ff">Если звук не появился — обнови страницу (F5), затем нажми ОК.</p>
-   <button class="bigbutton" id="okPerm" style="font-size:clamp(24px,5vw,54px)">ОК</button>
+   <div id="loadingStatus" style="color:#b7ff00;font-size:clamp(13px,1.6vw,18px);font-weight:bold;text-shadow:2px 2px #000">Загрузка вселенной...</div>
+   <button class="bigbutton" id="okPerm" style="font-size:clamp(24px,5vw,54px)" disabled>ОК</button>
    <div class="hint blink">↑ НАЖМИ ОК ↑</div>
   </div>
  </div>
@@ -125,7 +126,7 @@ const MEDIA = {
   <div class="content">
    <div class="marquee"><span></span></div>
    <h1>ГОДОВЩИНА ВОПЛОЩЕНИЯ</h1>
-   <div class="videoWrap"><video id="mainVideo" playsinline muted></video></div>
+   <div class="videoWrap"><video id="mainVideo" playsinline muted preload="auto"></video></div>
    <div class="subtitle" id="subtitle">Подготовка субтитров к трансляции...</div>
    <div class="row"><button class="smallbtn" id="pauseVideo">ПАУЗА / ПРОДОЛЖИТЬ</button><button class="smallbtn" id="skipVideo">ПЕРЕЙТИ К СВОДКЕ</button></div>
   </div>
@@ -218,6 +219,68 @@ setMedia(document.getElementById('music'),MEDIA.music);
 setMedia(document.getElementById('introSound'),MEDIA.intro);
 setMedia(document.getElementById('shotSound'),MEDIA.shot);
 setMedia(document.getElementById('voiceSound'),MEDIA.voice);
+
+// --- загрузчик медиа в первом окне ---
+(function(){
+  const okBtn = document.getElementById('okPerm');
+  const statusEl = document.getElementById('loadingStatus');
+  const els = [
+    document.getElementById('mainVideo'),
+    document.getElementById('music'),
+    document.getElementById('introSound'),
+    document.getElementById('shotSound'),
+    document.getElementById('voiceSound')
+  ];
+  let readyCount = 0;
+  let finished = false;
+  const total = els.length;
+
+  function updateStatus(){
+    if(statusEl) statusEl.textContent = 'Загрузка вселенной... ' + readyCount + '/' + total;
+  }
+  function finish(){
+    if(finished) return;
+    finished = true;
+    if(statusEl){
+      statusEl.textContent = 'Готово. Нажми ОК.';
+      statusEl.style.color = '#b7ff00';
+    }
+    okBtn.disabled = false;
+  }
+
+  updateStatus();
+
+  els.forEach(el=>{
+    if(!el || !el.src){
+      readyCount++;
+      updateStatus();
+      return;
+    }
+    if(el.readyState >= 3){
+      readyCount++;
+      updateStatus();
+      return;
+    }
+    let handled = false;
+    const onReady = ()=>{
+      if(handled) return;
+      handled = true;
+      el.removeEventListener('canplay', onReady);
+      el.removeEventListener('loadeddata', onReady);
+      el.removeEventListener('error', onReady);
+      readyCount++;
+      updateStatus();
+      if(readyCount >= total) finish();
+    };
+    el.addEventListener('canplay', onReady);
+    el.addEventListener('loadeddata', onReady);
+    el.addEventListener('error', onReady);
+  });
+
+  if(readyCount >= total) finish();
+  // страховка: если что-то не грузится — через 20 секунд разрешаем всё равно
+  setTimeout(finish, 20000);
+})();
 
 // --- экран разрешения ---
 document.getElementById('okPerm').addEventListener('click',()=>{
